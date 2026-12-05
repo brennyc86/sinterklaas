@@ -6,18 +6,19 @@
   <title>Sinterklaas · Een historisch gedicht</title>
   <style>
     :root {
-      --bg: #1a120b;
-      --card: #2c1e12;
-      --text: #f5e6d3;
-      --accent: #c9a227;
-      --muted: #a89070;
+      --red: #b11226;
+      --red-dark: #7a0c1a;
+      --gold: #d4af37;
+      --gold-light: #f1e5ac;
+      --white: #fff8f0;
+      --bg: #3d0a12;
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
       min-height: 100vh;
-      background: var(--bg);
-      color: var(--text);
+      background: linear-gradient(160deg, var(--bg), #5a1018);
+      color: var(--white);
       font-family: Georgia, "Times New Roman", serif;
       line-height: 1.7;
       display: grid;
@@ -25,45 +26,74 @@
       padding: 2rem 1rem;
     }
     .wrap {
-      max-width: 680px;
+      max-width: 720px;
       width: 100%;
-      background: var(--card);
-      border: 1px solid #3d2b1a;
-      border-radius: 16px;
-      padding: 2.5rem 2rem;
+      background: var(--red-dark);
+      border: 3px solid var(--gold);
+      border-radius: 20px;
+      padding: 2.5rem 2rem 2rem;
       box-shadow: 0 20px 60px rgba(0,0,0,.5);
+      position: relative;
+      overflow: hidden;
+    }
+    .wrap::before {
+      content: "🎩";
+      position: absolute;
+      top: -10px;
+      left: 20px;
+      font-size: 3rem;
+      opacity: .9;
+    }
+    .wrap::after {
+      content: "🎁";
+      position: absolute;
+      top: -5px;
+      right: 25px;
+      font-size: 2.5rem;
     }
     h1 {
-      margin: 0 0 .5rem;
-      font-size: 2rem;
-      color: var(--accent);
+      margin: 1.5rem 0 .3rem;
+      font-size: 2.4rem;
+      color: var(--gold);
       text-align: center;
+      text-shadow: 0 2px 4px rgba(0,0,0,.4);
     }
     .by {
       text-align: center;
-      color: var(--muted);
+      color: var(--gold-light);
       font-size: .95rem;
-      margin-bottom: 2rem;
+      margin-bottom: 1.5rem;
+    }
+    .decor {
+      text-align: center;
+      font-size: 1.8rem;
+      letter-spacing: 8px;
+      margin-bottom: 1rem;
+      opacity: .85;
     }
     .poem {
       white-space: pre-wrap;
       font-size: 1.05rem;
-      margin: 1.5rem 0;
+      margin: 1rem 0 1.5rem;
+      background: rgba(0,0,0,.2);
+      padding: 1.2rem 1.4rem;
+      border-radius: 12px;
+      border-left: 4px solid var(--gold);
     }
     .controls {
       display: flex;
       gap: 12px;
       justify-content: center;
       flex-wrap: wrap;
-      margin-top: 1.5rem;
+      margin-top: .5rem;
     }
     button {
-      background: var(--accent);
-      color: #1a120b;
+      background: var(--gold);
+      color: var(--red-dark);
       border: none;
-      padding: .7rem 1.4rem;
+      padding: .75rem 1.6rem;
       border-radius: 999px;
-      font-weight: 600;
+      font-weight: 700;
       font-family: system-ui, sans-serif;
       cursor: pointer;
       font-size: 1rem;
@@ -71,15 +101,17 @@
     button:hover { filter: brightness(1.1); }
     button:disabled { opacity: .5; cursor: not-allowed; }
     .note {
-      margin-top: 2rem;
+      margin-top: 1.5rem;
       font-size: .85rem;
-      color: var(--muted);
+      color: var(--gold-light);
       text-align: center;
+      opacity: .9;
     }
   </style>
 </head>
 <body>
   <div class="wrap">
+    <div class="decor">⭐ 🕯️ ⭐</div>
     <h1>Sinterklaas</h1>
     <div class="by">Een historisch gedicht · Gemaakt door Grok</div>
 
@@ -122,8 +154,8 @@ En denk bij het openmaken heel even aan die bisschop met zijn scherpe oog.</div>
     </div>
 
     <div class="note">
-      Gebruikt de stem van je browser/apparaat (liefst een Nederlandse stem).<br>
-      Werkt het beste in Chrome of Edge.
+      Tip: kies in je browser/apparaat een Nederlandse stem voor het beste resultaat.<br>
+      De voorleesfunctie gebruikt de stem die je systeem aanbiedt.
     </div>
   </div>
 
@@ -131,21 +163,24 @@ En denk bij het openmaken heel even aan die bisschop met zijn scherpe oog.</div>
     const poem = document.getElementById('poem').textContent;
     const playBtn = document.getElementById('play');
     const stopBtn = document.getElementById('stop');
-    let utterance = null;
 
-    function getDutchVoice() {
+    function getBestVoice() {
       const voices = speechSynthesis.getVoices();
-      return voices.find(v => v.lang.startsWith('nl')) || voices.find(v => v.lang.startsWith('en')) || voices[0];
+      // Prefer Dutch female or calm voices
+      return voices.find(v => v.lang.startsWith('nl') && /female|vrouw|nl-nl/i.test(v.name))
+          || voices.find(v => v.lang.startsWith('nl'))
+          || voices.find(v => v.lang.startsWith('en') && /female/i.test(v.name))
+          || voices[0];
     }
 
     function speak() {
       if (speechSynthesis.speaking) speechSynthesis.cancel();
-      utterance = new SpeechSynthesisUtterance(poem);
-      const voice = getDutchVoice();
+      const utterance = new SpeechSynthesisUtterance(poem);
+      const voice = getBestVoice();
       if (voice) utterance.voice = voice;
       utterance.lang = 'nl-NL';
-      utterance.rate = 0.9;
-      utterance.pitch = 1;
+      utterance.rate = 0.85;
+      utterance.pitch = 0.95;
       utterance.onend = () => {
         playBtn.disabled = false;
         stopBtn.disabled = true;
@@ -164,7 +199,6 @@ En denk bij het openmaken heel even aan die bisschop met zijn scherpe oog.</div>
     playBtn.onclick = speak;
     stopBtn.onclick = stop;
 
-    // Load voices
     if (speechSynthesis.onvoiceschanged !== undefined) {
       speechSynthesis.onvoiceschanged = () => {};
     }
