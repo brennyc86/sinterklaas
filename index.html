@@ -5,105 +5,150 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Sinterklaas</title>
   <style>
-    :root {
-      --red: #c41e3a;
-      --red-dark: #8b1528;
-      --gold: #ffd700;
-      --cream: #fff8e7;
-    }
     * { box-sizing: border-box; }
     body {
       margin: 0;
       min-height: 100vh;
-      background: radial-gradient(circle at top, #5a1018, #2a060c);
-      color: var(--cream);
-      font-family: system-ui, sans-serif;
+      background: radial-gradient(ellipse at center, #4a0e18 0%, #1a0508 70%);
       display: grid;
       place-items: center;
-      padding: 1rem;
-      overflow-x: hidden;
+      overflow: hidden;
+      font-family: system-ui, sans-serif;
     }
     .scene {
       position: relative;
-      width: min(520px, 100%);
-      height: 420px;
-      margin-bottom: 1rem;
+      width: 100%;
+      height: 100vh;
     }
-    .gift {
-      position: absolute;
-      border-radius: 8px;
-      display: grid;
-      place-items: center;
-      font-size: 1.8rem;
-      box-shadow: 0 8px 20px rgba(0,0,0,.4);
-      animation: float 4s ease-in-out infinite;
-    }
-    .gift:nth-child(1) { width: 90px; height: 90px; background: #e74c3c; left: 40px; top: 180px; animation-delay: 0s; }
-    .gift:nth-child(2) { width: 70px; height: 70px; background: #f1c40f; left: 140px; top: 220px; animation-delay: .5s; }
-    .gift:nth-child(3) { width: 110px; height: 110px; background: #c0392b; left: 220px; top: 150px; animation-delay: 1s; }
-    .gift:nth-child(4) { width: 60px; height: 60px; background: #e67e22; left: 340px; top: 240px; animation-delay: 1.5s; }
-    .gift:nth-child(5) { width: 80px; height: 80px; background: #d35400; left: 280px; top: 80px; animation-delay: .8s; }
-    .gift:nth-child(6) { width: 100px; height: 100px; background: #a93226; left: 60px; top: 40px; animation-delay: 1.2s; }
+    /* Mijter */
     .mijter {
       position: absolute;
       left: 50%;
-      top: 20px;
+      top: 8%;
       transform: translateX(-50%);
-      font-size: 4rem;
-      filter: drop-shadow(0 4px 8px rgba(0,0,0,.5));
+      width: 80px;
+      height: 100px;
+      z-index: 10;
     }
+    .mijter .top {
+      width: 0;
+      height: 0;
+      border-left: 40px solid transparent;
+      border-right: 40px solid transparent;
+      border-bottom: 70px solid #c41e3a;
+      position: relative;
+    }
+    .mijter .top::after {
+      content: "";
+      position: absolute;
+      left: -20px;
+      top: 20px;
+      width: 40px;
+      height: 40px;
+      background: #ffd700;
+      clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
+    }
+    .mijter .band {
+      width: 70px;
+      height: 18px;
+      background: #ffd700;
+      margin: -5px auto 0;
+      border-radius: 4px;
+    }
+
+    /* Cadeautjes */
+    .gift {
+      position: absolute;
+      transform-style: preserve-3d;
+      animation: float linear infinite;
+    }
+    .box {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      background: var(--c);
+      border-radius: 6px;
+      box-shadow: 0 10px 25px rgba(0,0,0,.4);
+    }
+    .box::before, .box::after {
+      content: "";
+      position: absolute;
+      background: var(--r);
+    }
+    .box::before { /* lint horizontaal */
+      left: 0; right: 0; top: 50%; height: 18%;
+      transform: translateY(-50%);
+    }
+    .box::after { /* lint verticaal */
+      top: 0; bottom: 0; left: 50%; width: 18%;
+      transform: translateX(-50%);
+    }
+    .bow {
+      position: absolute;
+      top: -12px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 28px;
+      height: 20px;
+      background: var(--r);
+      border-radius: 50% 50% 0 0;
+    }
+    .bow::before, .bow::after {
+      content: "";
+      position: absolute;
+      width: 16px;
+      height: 16px;
+      background: var(--r);
+      border-radius: 50%;
+      top: 4px;
+    }
+    .bow::before { left: -10px; }
+    .bow::after { right: -10px; }
+
     @keyframes float {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-10px); }
+      0%   { transform: translateY(0) rotateY(0deg) rotateX(0deg); }
+      50%  { transform: translateY(-30px) rotateY(180deg) rotateX(10deg); }
+      100% { transform: translateY(0) rotateY(360deg) rotateX(0deg); }
     }
+
     .controls {
+      position: fixed;
+      bottom: 30px;
+      left: 50%;
+      transform: translateX(-50%);
       display: flex;
       gap: 12px;
-      justify-content: center;
-      margin-top: .5rem;
+      z-index: 20;
     }
     button {
-      background: var(--gold);
+      background: #ffd700;
       color: #5a1018;
       border: none;
       padding: .8rem 1.6rem;
       border-radius: 999px;
       font-weight: 700;
       cursor: pointer;
-      font-size: 1.05rem;
+      font-size: 1rem;
+      box-shadow: 0 4px 15px rgba(0,0,0,.3);
     }
-    button:hover { filter: brightness(1.1); }
-    button:disabled { opacity: .5; cursor: not-allowed; }
-    .hidden-poem { display: none; }
-    .note {
-      margin-top: 1.2rem;
-      font-size: .8rem;
-      text-align: center;
-      opacity: .7;
-    }
+    button:disabled { opacity: .5; }
+    .hidden { display: none; }
   </style>
 </head>
 <body>
-  <div>
-    <div class="scene">
-      <div class="mijter">🎩</div>
-      <div class="gift">🎁</div>
-      <div class="gift">🎁</div>
-      <div class="gift">🎁</div>
-      <div class="gift">🎁</div>
-      <div class="gift">🎁</div>
-      <div class="gift">🎁</div>
+  <div class="scene" id="scene">
+    <div class="mijter">
+      <div class="top"></div>
+      <div class="band"></div>
     </div>
-
-    <div class="controls">
-      <button id="play">🔊 Voorlezen</button>
-      <button id="stop" disabled>⏹ Stop</button>
-    </div>
-
-    <div class="note">De tekst is verborgen. Druk op Voorlezen om het gedicht te horen.</div>
   </div>
 
-  <div class="hidden-poem" id="poem">Vergeet heel even de stoomboot, de pepernoot en de mijter van karton,
+  <div class="controls">
+    <button id="play">🔊 Voorlezen</button>
+    <button id="stop" disabled>⏹ Stop</button>
+  </div>
+
+  <div class="hidden" id="poem">Vergeet heel even de stoomboot, de pepernoot en de mijter van karton,
 Want het verhaal van vanavond heeft een hele andere, rauwe bron.
 We gaan terug naar de derde eeuw, naar het huidige Turkije,
 Waar Nicolaas van Myra leefde, ver weg van onze Nederlandse klei.
@@ -137,36 +182,68 @@ Dus pak je cadeau maar uit, lach om dit historische betoog,
 En denk bij het openmaken heel even aan die bisschop met zijn scherpe oog.</div>
 
   <script>
-    const poem = document.getElementById('poem').textContent;
-    const playBtn = document.getElementById('play');
-    const stopBtn = document.getElementById('stop');
+    const colors = [
+      { c: "#e74c3c", r: "#ffd700" },
+      { c: "#c0392b", r: "#f1c40f" },
+      { c: "#a93226", r: "#e67e22" },
+      { c: "#922b21", r: "#f39c12" },
+      { c: "#d35400", r: "#ffd700" },
+    ];
+
+    const scene = document.getElementById("scene");
+
+    function createGift() {
+      const size = 40 + Math.random() * 140; // 40px tot 180px
+      const g = document.createElement("div");
+      g.className = "gift";
+      g.style.width = size + "px";
+      g.style.height = size * 0.85 + "px";
+      g.style.left = Math.random() * 85 + "%";
+      g.style.top = 20 + Math.random() * 60 + "%";
+      g.style.animationDuration = (6 + Math.random() * 8) + "s";
+      g.style.animationDelay = (-Math.random() * 10) + "s";
+
+      const col = colors[Math.floor(Math.random() * colors.length)];
+      const box = document.createElement("div");
+      box.className = "box";
+      box.style.setProperty("--c", col.c);
+      box.style.setProperty("--r", col.r);
+
+      const bow = document.createElement("div");
+      bow.className = "bow";
+      bow.style.setProperty("--r", col.r);
+
+      g.appendChild(box);
+      g.appendChild(bow);
+      scene.appendChild(g);
+    }
+
+    // Maak 18 cadeautjes
+    for (let i = 0; i < 18; i++) createGift();
+
+    // TTS
+    const poem = document.getElementById("poem").textContent;
+    const playBtn = document.getElementById("play");
+    const stopBtn = document.getElementById("stop");
 
     function getBestVoice() {
       const voices = speechSynthesis.getVoices();
-      // Prefer Flemish (nl-BE), then any Dutch, then soft English
-      return voices.find(v => v.lang === 'nl-BE' || /flemish|vlaams|belg/i.test(v.name))
-          || voices.find(v => v.lang.startsWith('nl'))
-          || voices.find(v => /female|vrouw|soft/i.test(v.name))
+      return voices.find(v => v.lang === "nl-BE" || /flemish|vlaams|belg/i.test(v.name))
+          || voices.find(v => v.lang.startsWith("nl"))
+          || voices.find(v => /female|vrouw/i.test(v.name))
           || voices[0];
     }
 
     function speak() {
       if (speechSynthesis.speaking) speechSynthesis.cancel();
-      const utterance = new SpeechSynthesisUtterance(poem);
+      const u = new SpeechSynthesisUtterance(poem);
       const voice = getBestVoice();
-      if (voice) {
-        utterance.voice = voice;
-        utterance.lang = voice.lang;
-      } else {
-        utterance.lang = 'nl-BE';
-      }
-      utterance.rate = 0.82;
-      utterance.pitch = 1.05;
-      utterance.onend = () => {
-        playBtn.disabled = false;
-        stopBtn.disabled = true;
-      };
-      speechSynthesis.speak(utterance);
+      if (voice) { u.voice = voice; u.lang = voice.lang; }
+      else u.lang = "nl-BE";
+      u.rate = 0.8;
+      u.pitch = 1.05;
+      u.onend = () => { playBtn.disabled = false; stopBtn.disabled = true; };
+      speechSynthesis.speak(u);
       playBtn.disabled = true;
       stopBtn.disabled = false;
     }
@@ -179,10 +256,7 @@ En denk bij het openmaken heel even aan die bisschop met zijn scherpe oog.</div>
 
     playBtn.onclick = speak;
     stopBtn.onclick = stop;
-
-    if (speechSynthesis.onvoiceschanged !== undefined) {
-      speechSynthesis.onvoiceschanged = () => {};
-    }
+    if (speechSynthesis.onvoiceschanged !== undefined) speechSynthesis.onvoiceschanged = () => {};
   </script>
 </body>
 </html>
