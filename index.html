@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sinterklaas · Een historisch gedicht</title>
+  <style>
+    :root {
+      --bg: #1a120b;
+      --card: #2c1e12;
+      --text: #f5e6d3;
+      --accent: #c9a227;
+      --muted: #a89070;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Georgia, "Times New Roman", serif;
+      line-height: 1.7;
+      display: grid;
+      place-items: center;
+      padding: 2rem 1rem;
+    }
+    .wrap {
+      max-width: 680px;
+      width: 100%;
+      background: var(--card);
+      border: 1px solid #3d2b1a;
+      border-radius: 16px;
+      padding: 2.5rem 2rem;
+      box-shadow: 0 20px 60px rgba(0,0,0,.5);
+    }
+    h1 {
+      margin: 0 0 .5rem;
+      font-size: 2rem;
+      color: var(--accent);
+      text-align: center;
+    }
+    .by {
+      text-align: center;
+      color: var(--muted);
+      font-size: .95rem;
+      margin-bottom: 2rem;
+    }
+    .poem {
+      white-space: pre-wrap;
+      font-size: 1.05rem;
+      margin: 1.5rem 0;
+    }
+    .controls {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 1.5rem;
+    }
+    button {
+      background: var(--accent);
+      color: #1a120b;
+      border: none;
+      padding: .7rem 1.4rem;
+      border-radius: 999px;
+      font-weight: 600;
+      font-family: system-ui, sans-serif;
+      cursor: pointer;
+      font-size: 1rem;
+    }
+    button:hover { filter: brightness(1.1); }
+    button:disabled { opacity: .5; cursor: not-allowed; }
+    .note {
+      margin-top: 2rem;
+      font-size: .85rem;
+      color: var(--muted);
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Sinterklaas</h1>
+    <div class="by">Een historisch gedicht · Gemaakt door Grok</div>
+
+    <div class="poem" id="poem">Vergeet heel even de stoomboot, de pepernoot en de mijter van karton,
+Want het verhaal van vanavond heeft een hele andere, rauwe bron.
+We gaan terug naar de derde eeuw, naar het huidige Turkije,
+Waar Nicolaas van Myra leefde, ver weg van onze Nederlandse klei.
+Hij was geen vriendelijke grijsaard met een boek vol brave namen,
+Maar een strijdbare bisschop die opkwam voor wie in de knel kwamen.
+Geboren in Patara, als kind van rijke ouders, maar al vroeg wees,
+Gaf hij zijn erfenis aan de armen, zonder enige terughoudendheid of vrees.
+Volgens de overlevering redde hij drie meisjes van een wanhopig lot,
+Door stiekem zakjes goud door het raam te gooien — een nachtelijk complot.
+Die munten vielen in hun schoenen, die bij het haardvuur stonden te drogen,
+En zie daar: de basis voor onze schoenzet-traditie was uitgevlogen.
+Maar Nicolaas was ook fel; tijdens het Concilie van Nicea verloor hij zijn geduld,
+En sloeg een ketterse bisschop in het gezicht, vervuld van heilige schuld.
+Hij werd gevangengezet onder keizer Diocletianus, een zware, donkere tijd,
+Maar bleef standvastig in zijn geloof en zijn strijd voor gerechtigheid.
+Na zijn dood op zes december, ergens rond het jaar driehonderdveertig,
+Werd hij beschermheilige van zeelieden, kinderen en kooplieden — heel veelzijdig.
+In de elfde eeuw roofden Italiaanse zeelieden zijn botten uit zijn graf,
+En brachten ze naar Bari, waar zijn verering het hele continent trof.
+In Nederland mengde zijn verhaal zich met Germaanse winterrituelen,
+En later namen emigranten hem mee om hun cultuur in New York te delen.
+Daar verbasterde 'Sinterklaas' tot 'Santa Claus', kreeg hij een dikkere buik en een slee,
+En nam een frisdrankmerk het stokje over met een commercieel idee.
+En zo zitten wij hier vanavond, meer dan zeventienhonderd jaar later,
+Met rijmpjes, surprises en een hoop gezellig geklater.
+De arme meisjes van toen zijn ingeruild voor verlanglijstjes vol luxe en pracht,
+En de strijdbare bisschop uit Myra is een marketingmachine geworden in de decembernacht.
+Toch schuilt onder al dat cadeaupapier nog steeds die ene, oude kern:
+Dat je omkijkt naar een ander, ook al staat die soms wat ver.
+Dus pak je cadeau maar uit, lach om dit historische betoog,
+En denk bij het openmaken heel even aan die bisschop met zijn scherpe oog.</div>
+
+    <div class="controls">
+      <button id="play">🔊 Voorlezen</button>
+      <button id="stop" disabled>⏹ Stop</button>
+    </div>
+
+    <div class="note">
+      Gebruikt de stem van je browser/apparaat (liefst een Nederlandse stem).<br>
+      Werkt het beste in Chrome of Edge.
+    </div>
+  </div>
+
+  <script>
+    const poem = document.getElementById('poem').textContent;
+    const playBtn = document.getElementById('play');
+    const stopBtn = document.getElementById('stop');
+    let utterance = null;
+
+    function getDutchVoice() {
+      const voices = speechSynthesis.getVoices();
+      return voices.find(v => v.lang.startsWith('nl')) || voices.find(v => v.lang.startsWith('en')) || voices[0];
+    }
+
+    function speak() {
+      if (speechSynthesis.speaking) speechSynthesis.cancel();
+      utterance = new SpeechSynthesisUtterance(poem);
+      const voice = getDutchVoice();
+      if (voice) utterance.voice = voice;
+      utterance.lang = 'nl-NL';
+      utterance.rate = 0.9;
+      utterance.pitch = 1;
+      utterance.onend = () => {
+        playBtn.disabled = false;
+        stopBtn.disabled = true;
+      };
+      speechSynthesis.speak(utterance);
+      playBtn.disabled = true;
+      stopBtn.disabled = false;
+    }
+
+    function stop() {
+      speechSynthesis.cancel();
+      playBtn.disabled = false;
+      stopBtn.disabled = true;
+    }
+
+    playBtn.onclick = speak;
+    stopBtn.onclick = stop;
+
+    // Load voices
+    if (speechSynthesis.onvoiceschanged !== undefined) {
+      speechSynthesis.onvoiceschanged = () => {};
+    }
+  </script>
+</body>
+</html>
