@@ -6,257 +6,407 @@
   <title>Sinterklaas</title>
   <style>
     * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; }
     body {
-      margin: 0;
-      min-height: 100vh;
-      background: radial-gradient(ellipse at center, #4a0e18 0%, #1a0508 70%);
-      display: grid;
-      place-items: center;
+      background:
+        radial-gradient(ellipse 70% 55% at 50% 38%, #6b1424 0%, #3a0a14 45%, #14040a 100%);
       overflow: hidden;
-      font-family: system-ui, sans-serif;
+      font-family: Georgia, "Times New Roman", serif;
+      color: #f6e7c1;
     }
-    .scene {
-      position: relative;
-      width: 100%;
-      height: 100vh;
-    }
-    /* Mijter */
-    .mijter {
-      position: absolute;
-      left: 50%;
-      top: 8%;
-      transform: translateX(-50%);
-      width: 80px;
-      height: 100px;
-      z-index: 10;
-    }
-    .mijter .top {
-      width: 0;
-      height: 0;
-      border-left: 40px solid transparent;
-      border-right: 40px solid transparent;
-      border-bottom: 70px solid #c41e3a;
-      position: relative;
-    }
-    .mijter .top::after {
-      content: "";
-      position: absolute;
-      left: -20px;
-      top: 20px;
-      width: 40px;
-      height: 40px;
-      background: #ffd700;
-      clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
-    }
-    .mijter .band {
-      width: 70px;
-      height: 18px;
-      background: #ffd700;
-      margin: -5px auto 0;
-      border-radius: 4px;
-    }
+    .scene { position: fixed; inset: 0; }
 
-    /* Cadeautjes */
+    /* zachte gloed achter de mijter */
+    .gloed {
+      position: absolute; left: 50%; top: 36%;
+      width: 520px; height: 520px; transform: translate(-50%, -50%);
+      background: radial-gradient(circle, rgba(255,210,120,.28) 0%, rgba(255,180,80,.08) 40%, transparent 70%);
+      animation: puls 6s ease-in-out infinite;
+      pointer-events: none;
+    }
+    @keyframes puls { 50% { opacity: .65; transform: translate(-50%, -50%) scale(1.06); } }
+
+    .mijter {
+      position: absolute; left: 50%; top: 36%;
+      width: min(260px, 46vw);
+      transform: translate(-50%, -50%);
+      filter: drop-shadow(0 18px 30px rgba(0,0,0,.55));
+      animation: zweef 7s ease-in-out infinite;
+      z-index: 5;
+    }
+    @keyframes zweef { 50% { transform: translate(-50%, calc(-50% - 10px)) rotate(-1.2deg); } }
+
+    /* cadeautjes */
     .gift {
       position: absolute;
-      transform-style: preserve-3d;
-      animation: float linear infinite;
+      animation: drijf var(--d) ease-in-out infinite;
+      animation-delay: var(--delay);
+      filter: drop-shadow(0 12px 14px rgba(0,0,0,.45));
+      will-change: transform;
     }
-    .box {
-      position: relative;
-      width: 100%;
-      height: 100%;
-      background: var(--c);
-      border-radius: 6px;
-      box-shadow: 0 10px 25px rgba(0,0,0,.4);
+    .gift.ver { filter: drop-shadow(0 6px 8px rgba(0,0,0,.4)) blur(1.2px) brightness(.75); }
+    @keyframes drijf {
+      0%, 100% { transform: translateY(0) rotate(var(--r0)); }
+      50%      { transform: translateY(var(--dy)) rotate(var(--r1)); }
     }
-    .box::before, .box::after {
-      content: "";
-      position: absolute;
-      background: var(--r);
-    }
-    .box::before { /* lint horizontaal */
-      left: 0; right: 0; top: 50%; height: 18%;
-      transform: translateY(-50%);
-    }
-    .box::after { /* lint verticaal */
-      top: 0; bottom: 0; left: 50%; width: 18%;
-      transform: translateX(-50%);
-    }
-    .bow {
-      position: absolute;
-      top: -12px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 28px;
-      height: 20px;
-      background: var(--r);
-      border-radius: 50% 50% 0 0;
-    }
-    .bow::before, .bow::after {
-      content: "";
-      position: absolute;
-      width: 16px;
-      height: 16px;
-      background: var(--r);
-      border-radius: 50%;
-      top: 4px;
-    }
-    .bow::before { left: -10px; }
-    .bow::after { right: -10px; }
 
-    @keyframes float {
-      0%   { transform: translateY(0) rotateY(0deg) rotateX(0deg); }
-      50%  { transform: translateY(-30px) rotateY(180deg) rotateX(10deg); }
-      100% { transform: translateY(0) rotateY(360deg) rotateX(0deg); }
+    /* sneeuw / pepernoten */
+    .vlok {
+      position: absolute; top: -20px; border-radius: 50%;
+      background: rgba(255,255,255,.85);
+      animation: val linear infinite;
+      pointer-events: none;
     }
+    .vlok.noot { background: radial-gradient(circle at 35% 35%, #c98a4b, #7a4a22); }
+    @keyframes val { to { transform: translate(var(--x), 110vh) rotate(360deg); } }
+
+    .titel {
+      position: absolute; left: 0; right: 0; top: 62%;
+      text-align: center; z-index: 6;
+      font-size: clamp(1.6rem, 5vw, 3rem);
+      letter-spacing: .04em;
+      color: #ffd98a;
+      text-shadow: 0 2px 0 #7a3b00, 0 0 24px rgba(255,200,100,.35);
+    }
+    .sub { display:block; font-size: .42em; letter-spacing:.18em; color:#e8c98f; opacity:.8; margin-top:.3em; text-transform: uppercase; }
 
     .controls {
-      position: fixed;
-      bottom: 30px;
-      left: 50%;
-      transform: translateX(-50%);
-      display: flex;
-      gap: 12px;
-      z-index: 20;
+      position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%);
+      display: flex; flex-direction: column; align-items: center; gap: 12px; z-index: 20;
     }
+    .knoppen { display: flex; gap: 12px; }
     button {
-      background: #ffd700;
-      color: #5a1018;
-      border: none;
-      padding: .8rem 1.6rem;
-      border-radius: 999px;
-      font-weight: 700;
-      cursor: pointer;
-      font-size: 1rem;
-      box-shadow: 0 4px 15px rgba(0,0,0,.3);
+      font-family: inherit;
+      background: linear-gradient(#ffe08a, #e0a826);
+      color: #5a1018; border: 2px solid #fff1c4;
+      padding: .8rem 1.7rem; border-radius: 999px;
+      font-weight: 700; cursor: pointer; font-size: 1.05rem;
+      box-shadow: 0 4px 18px rgba(0,0,0,.4);
     }
-    button:disabled { opacity: .5; }
-    .hidden { display: none; }
+    button:disabled { opacity: .45; cursor: default; }
+    .voortgang { width: 240px; height: 4px; background: rgba(255,255,255,.15); border-radius: 4px; overflow: hidden; }
+    .voortgang i { display:block; height:100%; width:0; background:#ffd98a; transition: width .4s; }
   </style>
 </head>
 <body>
   <div class="scene" id="scene">
-    <div class="mijter">
-      <div class="top"></div>
-      <div class="band"></div>
-    </div>
+    <div class="gloed"></div>
+
+    <!-- Mijter -->
+    <svg class="mijter" viewBox="0 0 240 330" aria-label="Mijter van Sinterklaas">
+      <defs>
+        <linearGradient id="rood" x1="0" x2="1">
+          <stop offset="0" stop-color="#8e0f22"/>
+          <stop offset=".45" stop-color="#d22a3c"/>
+          <stop offset=".6" stop-color="#c41e33"/>
+          <stop offset="1" stop-color="#7a0c1c"/>
+        </linearGradient>
+        <linearGradient id="goud" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#fff2b0"/>
+          <stop offset=".35" stop-color="#f2c94c"/>
+          <stop offset=".7" stop-color="#c8901c"/>
+          <stop offset="1" stop-color="#f7d873"/>
+        </linearGradient>
+        <linearGradient id="goudH" x1="0" x2="1">
+          <stop offset="0" stop-color="#b37a12"/>
+          <stop offset=".5" stop-color="#ffe591"/>
+          <stop offset="1" stop-color="#b37a12"/>
+        </linearGradient>
+        <radialGradient id="steen" cx=".35" cy=".35">
+          <stop offset="0" stop-color="#ff9aa8"/><stop offset=".5" stop-color="#c0102c"/><stop offset="1" stop-color="#5a0010"/>
+        </radialGradient>
+        <radialGradient id="steenB" cx=".35" cy=".35">
+          <stop offset="0" stop-color="#bfe3ff"/><stop offset=".5" stop-color="#1e5fbf"/><stop offset="1" stop-color="#0a2459"/>
+        </radialGradient>
+      </defs>
+
+      <!-- linten (infulae) achter de mijter -->
+      <g>
+        <path d="M78 250 L70 322 L96 322 L100 250 Z" fill="url(#rood)" stroke="url(#goudH)" stroke-width="4"/>
+        <path d="M140 250 L144 322 L170 322 L162 250 Z" fill="url(#rood)" stroke="url(#goudH)" stroke-width="4"/>
+        <path d="M70 312 L96 312 M144 312 L170 312" stroke="url(#goudH)" stroke-width="5"/>
+        <path d="M74 318 l3 9 M82 318 l1 9 M90 318 l-1 9 M148 318 l1 9 M156 318 l1 9 M164 318 l-1 9" stroke="#e8b640" stroke-width="2"/>
+      </g>
+
+      <!-- mijter-lichaam: twee schilden met een punt -->
+      <path d="M30 262 C24 190 40 110 120 18 C200 110 216 190 210 262 Z"
+            fill="url(#rood)" stroke="url(#goud)" stroke-width="9" stroke-linejoin="round"/>
+      <!-- binnen-sierrand -->
+      <path d="M46 248 C42 190 56 122 120 44 C184 122 198 190 194 248"
+            fill="none" stroke="#f2c94c" stroke-width="2" stroke-dasharray="2 5" stroke-linecap="round" opacity=".9"/>
+      <!-- lichtval -->
+      <path d="M56 240 C52 180 66 120 112 52 C80 120 70 180 74 240 Z" fill="#fff" opacity=".08"/>
+
+      <!-- verticale gouden baan -->
+      <rect x="108" y="40" width="24" height="210" fill="url(#goudH)"/>
+      <path d="M108 40 L120 22 L132 40 Z" fill="url(#goudH)"/>
+
+      <!-- groot gouden kruis -->
+      <g transform="translate(120 135)">
+        <path d="M-12 -62 h24 v44 h44 v24 h-44 v58 h-24 v-58 h-44 v-24 h44 Z"
+              fill="url(#goud)" stroke="#8a5a08" stroke-width="2.5" stroke-linejoin="round"/>
+        <path d="M-6 -56 h12 v44 h44 v12" fill="none" stroke="#fff6cc" stroke-width="2" opacity=".7"/>
+        <circle r="9" fill="url(#steen)" stroke="#8a5a08" stroke-width="2"/>
+        <circle cx="0" cy="-48" r="5" fill="url(#steenB)"/>
+        <circle cx="0" cy="50" r="5" fill="url(#steenB)"/>
+        <circle cx="-44" cy="-6" r="5" fill="url(#steenB)"/>
+        <circle cx="44" cy="-6" r="5" fill="url(#steenB)"/>
+      </g>
+
+      <!-- band onderaan -->
+      <path d="M26 246 Q120 262 214 246 L214 274 Q120 290 26 274 Z" fill="url(#goud)" stroke="#8a5a08" stroke-width="2"/>
+      <g>
+        <ellipse cx="70" cy="265" rx="7" ry="6" fill="url(#steen)"/>
+        <ellipse cx="120" cy="270" rx="9" ry="7" fill="url(#steenB)"/>
+        <ellipse cx="170" cy="265" rx="7" ry="6" fill="url(#steen)"/>
+        <circle cx="45" cy="261" r="3" fill="#fff6cc"/><circle cx="95" cy="268" r="3" fill="#fff6cc"/>
+        <circle cx="145" cy="268" r="3" fill="#fff6cc"/><circle cx="195" cy="261" r="3" fill="#fff6cc"/>
+      </g>
+    </svg>
+
+    <div class="titel">Het echte verhaal van Sint-Nicolaas<span class="sub">Myra · 3e eeuw</span></div>
   </div>
 
   <div class="controls">
-    <button id="play">🔊 Voorlezen</button>
-    <button id="stop" disabled>⏹ Stop</button>
+    <div class="knoppen">
+      <button id="play">🔊 Voorlezen</button>
+      <button id="stop" disabled>⏹ Stop</button>
+    </div>
+    <div class="voortgang"><i id="balk"></i></div>
   </div>
 
-  <div class="hidden" id="poem">Vergeet heel even de stoomboot, de pepernoot en de mijter van karton,
-Want het verhaal van vanavond heeft een hele andere, rauwe bron.
-We gaan terug naar de derde eeuw, naar het huidige Turkije,
-Waar Nicolaas van Myra leefde, ver weg van onze Nederlandse klei.
-Hij was geen vriendelijke grijsaard met een boek vol brave namen,
-Maar een strijdbare bisschop die opkwam voor wie in de knel kwamen.
-Geboren in Patara, als kind van rijke ouders, maar al vroeg wees,
-Gaf hij zijn erfenis aan de armen, zonder enige terughoudendheid of vrees.
-Volgens de overlevering redde hij drie meisjes van een wanhopig lot,
-Door stiekem zakjes goud door het raam te gooien — een nachtelijk complot.
-Die munten vielen in hun schoenen, die bij het haardvuur stonden te drogen,
-En zie daar: de basis voor onze schoenzet-traditie was uitgevlogen.
-Maar Nicolaas was ook fel; tijdens het Concilie van Nicea verloor hij zijn geduld,
-En sloeg een ketterse bisschop in het gezicht, vervuld van heilige schuld.
-Hij werd gevangengezet onder keizer Diocletianus, een zware, donkere tijd,
-Maar bleef standvastig in zijn geloof en zijn strijd voor gerechtigheid.
-Na zijn dood op zes december, ergens rond het jaar driehonderdveertig,
-Werd hij beschermheilige van zeelieden, kinderen en kooplieden — heel veelzijdig.
-In de elfde eeuw roofden Italiaanse zeelieden zijn botten uit zijn graf,
-En brachten ze naar Bari, waar zijn verering het hele continent trof.
-In Nederland mengde zijn verhaal zich met Germaanse winterrituelen,
-En later namen emigranten hem mee om hun cultuur in New York te delen.
-Daar verbasterde 'Sinterklaas' tot 'Santa Claus', kreeg hij een dikkere buik en een slee,
-En nam een frisdrankmerk het stokje over met een commercieel idee.
-En zo zitten wij hier vanavond, meer dan zeventienhonderd jaar later,
-Met rijmpjes, surprises en een hoop gezellig geklater.
-De arme meisjes van toen zijn ingeruild voor verlanglijstjes vol luxe en pracht,
-En de strijdbare bisschop uit Myra is een marketingmachine geworden in de decembernacht.
-Toch schuilt onder al dat cadeaupapier nog steeds die ene, oude kern:
-Dat je omkijkt naar een ander, ook al staat die soms wat ver.
-Dus pak je cadeau maar uit, lach om dit historische betoog,
-En denk bij het openmaken heel even aan die bisschop met zijn scherpe oog.</div>
+  <div hidden id="poem">Vergeet heel even de stoomboot, het paard en de roe,
+Vanavond vertel ik wie de Sint écht was, en hoe.
+Hij heette Nicolaas, geboren in Patara, aan de Turkse kust,
+Dus Spanje? Daar is hij nooit geweest, dat weet ik heel bewust.
+Zijn ouders stierven jong en lieten hem een hoop geld na.
+En wat deed hij? Hij gaf het weg. Geen paleis, geen villa.
+In zijn stad woonde een vader, arm en zonder geld,
+Met drie dochters, maar geen bruidsschat, en dat was slecht gesteld.
+Want zonder bruidsschat geen bruiloft, en dan liep het slecht met ze af,
+Tot Nicolaas 's nachts een buidel goud door het open raampje gaf.
+Drie nachten op rij gooide hij, stiekem en in het donker,
+Want wie geeft, hoeft geen applaus. De Sint was geen pronker.
+Eén buidel landde in een schoen die bij de haard stond te drogen,
+Dus uw schoen bij de kachel is niet uit de lucht gevlogen.
+En die drie buidels goud zie je nog boven menig pandjeshuis:
+Daar hangen drie gouden ballen, want daar is de Sint nog thuis.
+Hij werd bisschop van Myra, een stad die nu Demre heet,
+Een plaatsje in Turkije dat zijn naam nog steeds niet vergeet.
+Maar onder keizer Diocletianus was christen zijn geen pretje,
+Dus zat de Sint een tijd in de cel, op een hard en koud bedje.
+In driehonderdvijfentwintig, op het concilie van Nicea,
+Ging het over het geloof, en iedereen had een eigen idee, ja.
+Volgens de legende werd hij daar zo boos op priester Arius,
+Dat hij hem een mep verkocht. Heel on-Sinterklaasachtig, dus!
+Al staat dat in geen verslag van toen, laten we eerlijk zijn:
+Het is eeuwen later opgeschreven, maar het verhaal is te fijn.
+Toen Myra honger leed, lag er een graanschip voor de kust.
+Hij vroeg: "Mag ik wat lenen?" De kapitein was niet gerust.
+Maar bij de keizer bleek: er ontbrak geen enkele korrel graan.
+Een wonder, zegt de overlevering. De boekhouder keek het verbijsterd aan.
+Ook redde hij zeelui uit een storm, zo gaat het verhaal,
+Dus is hij de beschermheilige van schippers, allemaal.
+Van kinderen, van kooplui, van Amsterdam, de stad,
+En ook, echt waar, van dieven. Wat een gek lijstje is dat!
+Op zes december stierf hij. Het jaartal weet geen mens precies,
+En daarom vieren wij zijn feest, met taai-taai en een surprise.
+In tienhonderdzevenentachtig was het met de rust gedaan:
+Zeelui uit Bari stalen zijn botten, en zijn ermee vandoor gegaan.
+Het meeste ligt in Bari, de restjes gingen later per boot
+Naar Venetië. De Sint is dus verspreid, zelfs nog na zijn dood.
+Wetenschappers maten zijn schedel en maakten zijn gezicht weer na:
+Een man van nog geen meter zeventig, met een gebroken neus. Ja, ja!
+Misschien van een knokpartij, misschien van de cel, wie het weet mag het zeggen,
+Maar een zachte goedheiligman? Daar zou ik geen geld op leggen.
+Nederlanders namen hem mee naar Nieuw-Amsterdam, aan de overkant,
+Daar werd Sinterklaas tot Santa Claus, in Amerikaans verband.
+En nee, die rode jas komt niet van Coca-Cola, dat is een fabel:
+Hij droeg als bisschop al rood, lang voor die fles op tafel.
+De stoomboot heeft hij nooit gezien, en Spanje net zo min:
+Dat schreef schoolmeester Schenkman pas in achttienhonderdvijftig erin.
+Dus als u straks uw pakje opent, denk dan even aan die man:
+Een Turkse bisschop met een kromme neus, die gaf zoveel hij kan.
+En wie vanavond iets krijgt, mag best ook eens iets weggeven,
+Want dát was zijn idee, en dat is al zeventienhonderd jaar in leven.</div>
 
   <script>
-    const colors = [
-      { c: "#e74c3c", r: "#ffd700" },
-      { c: "#c0392b", r: "#f1c40f" },
-      { c: "#a93226", r: "#e67e22" },
-      { c: "#922b21", r: "#f39c12" },
-      { c: "#d35400", r: "#ffd700" },
+    // ---------- Cadeautjes (SVG, pseudo-3D met deksel, lint en strik) ----------
+    const papier = [
+      { p: "#c8102e", p2: "#a00b24", l: "#ffd34d", patroon: "streep" },
+      { p: "#1f4e9c", p2: "#163a75", l: "#f5f0e6", patroon: "stip" },
+      { p: "#1c7a4a", p2: "#135a36", l: "#e8402f", patroon: "ster" },
+      { p: "#f3e6c8", p2: "#d9c59c", l: "#c8102e", patroon: "streep" },
+      { p: "#6a2c91", p2: "#4d1f6b", l: "#ffd34d", patroon: "stip" },
+      { p: "#e4a11b", p2: "#b97f0d", l: "#7a0c1c", patroon: "ster" },
+      { p: "#0f6b72", p2: "#0a4f55", l: "#ffd34d", patroon: "streep" },
     ];
+    let uid = 0;
+    function cadeauSVG(k) {
+      const id = "pt" + (uid++);
+      const W = 100, H = 82, D = 22;            // breedte, hoogte, diepte deksel
+      let patroon = "";
+      if (k.patroon === "streep")
+        patroon = `<pattern id="${id}" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <rect width="14" height="14" fill="${k.p}"/><rect width="5" height="14" fill="#fff" opacity=".18"/></pattern>`;
+      else if (k.patroon === "stip")
+        patroon = `<pattern id="${id}" width="16" height="16" patternUnits="userSpaceOnUse">
+          <rect width="16" height="16" fill="${k.p}"/><circle cx="4" cy="4" r="2.4" fill="#fff" opacity=".55"/><circle cx="12" cy="12" r="2.4" fill="#fff" opacity=".55"/></pattern>`;
+      else
+        patroon = `<pattern id="${id}" width="22" height="22" patternUnits="userSpaceOnUse">
+          <rect width="22" height="22" fill="${k.p}"/><path d="M11 4 l2 5 5 .3 -4 3 1.5 5 -4.5 -3 -4.5 3 1.5 -5 -4 -3 5 -.3z" fill="#fff" opacity=".35"/></pattern>`;
+      return `
+      <svg viewBox="-6 -40 ${W + D + 12} ${H + D + 46}" width="100%" height="100%">
+        <defs>${patroon}
+          <linearGradient id="${id}s" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".25"/><stop offset="1" stop-color="#000" stop-opacity=".25"/></linearGradient>
+        </defs>
+        <!-- voorkant -->
+        <rect x="0" y="${D}" width="${W}" height="${H}" fill="url(#${id})"/>
+        <rect x="0" y="${D}" width="${W}" height="${H}" fill="url(#${id}s)"/>
+        <!-- zijkant -->
+        <path d="M${W} ${D} l${D} ${-D} v${H} l${-D} ${D} Z" fill="${k.p2}"/>
+        <path d="M${W} ${D} l${D} ${-D} v${H} l${-D} ${D} Z" fill="#000" opacity=".15"/>
+        <!-- bovenkant -->
+        <path d="M0 ${D} l${D} ${-D} h${W} l${-D} ${D} Z" fill="url(#${id})"/>
+        <path d="M0 ${D} l${D} ${-D} h${W} l${-D} ${D} Z" fill="#fff" opacity=".22"/>
+        <!-- lint voorkant + zijkant + bovenkant -->
+        <rect x="${W/2 - 7}" y="${D}" width="14" height="${H}" fill="${k.l}"/>
+        <path d="M${W + D/2 - 4} ${D/2 + 4} l8 -8 v${H} l-8 8 Z" fill="${k.l}"/>
+        <path d="M${W + D/2 - 4} ${D/2 + 4} l8 -8 v${H} l-8 8 Z" fill="#000" opacity=".18"/>
+        <path d="M${W/2 - 7} ${D} l${D} ${-D} h14 l${-D} ${D} Z" fill="${k.l}"/>
+        <path d="M${D/2 - 4} ${D/2 + 4} l8 -8 h${W} l-8 8 Z" fill="${k.l}"/>
+        <!-- strik -->
+        <g transform="translate(${W/2 + D/2} ${D/2})">
+          <path d="M0 0 C-30 -32 -44 -6 -30 4 C-20 10 -8 4 0 0 Z" fill="${k.l}" stroke="#000" stroke-opacity=".18"/>
+          <path d="M0 0 C30 -32 44 -6 30 4 C20 10 8 4 0 0 Z" fill="${k.l}" stroke="#000" stroke-opacity=".18"/>
+          <path d="M-22 -10 C-14 -6 -8 -3 -3 0 M22 -10 C14 -6 8 -3 3 0" stroke="#000" stroke-opacity=".2" fill="none"/>
+          <path d="M-2 2 L-14 26 L-8 24 L-4 30 Z M2 2 L12 26 L6 25 L4 30 Z" fill="${k.l}" opacity=".9"/>
+          <ellipse rx="7" ry="6" fill="${k.l}" stroke="#000" stroke-opacity=".25"/>
+          <ellipse cx="-2" cy="-2" rx="2.5" ry="2" fill="#fff" opacity=".5"/>
+        </g>
+      </svg>`;
+    }
 
     const scene = document.getElementById("scene");
+    const plekken = [];
+    function maakCadeau(i, totaal) {
+      // verdeel over het scherm; mijter, titel en knoppen blijven vrij
+      const schaal = Math.min(1, window.innerWidth / 1100) * 0.6 + 0.4;
+      const ver = Math.random() < 0.35;
+      const size = (ver ? 45 + Math.random() * 40 : 80 + Math.random() * 90) * schaal;
+      const hx = size / 2 / window.innerWidth * 100, hy = size / 2 / window.innerHeight * 100;
+      const mx = 50, mw = Math.min(260, window.innerWidth * 0.46) / 2 / window.innerWidth * 100 + 2;
+      const vrij = (x, y) =>
+        !(x + hx > mx - mw && x - hx < mx + mw && y - hy < 62) &&      // mijter
+        !(y + hy > 58 && y - hy < 74 && x + hx > 10 && x - hx < 90) && // titel
+        !(x + hx > 25 && x - hx < 75 && y + hy > 82) &&               // knoppen
+        !plekken.some(p => Math.hypot((p[0] - x) * window.innerWidth / 100, (p[1] - y) * window.innerHeight / 100) < (p[2] + size) / 2 + 8);
+      let x, y, tries = 0;
+      do {
+        x = hx + Math.random() * (100 - 2 * hx);
+        y = hy + 2 + Math.random() * (96 - 2 * hy);
+        tries++;
+      } while (tries < 200 && !vrij(x, y));
+      if (!vrij(x, y)) return;
+      plekken.push([x, y, size]);
 
-    function createGift() {
-      const size = 40 + Math.random() * 140; // 40px tot 180px
       const g = document.createElement("div");
-      g.className = "gift";
+      g.className = "gift" + (ver ? " ver" : "");
       g.style.width = size + "px";
-      g.style.height = size * 0.85 + "px";
-      g.style.left = Math.random() * 85 + "%";
-      g.style.top = 20 + Math.random() * 60 + "%";
-      g.style.animationDuration = (6 + Math.random() * 8) + "s";
-      g.style.animationDelay = (-Math.random() * 10) + "s";
-
-      const col = colors[Math.floor(Math.random() * colors.length)];
-      const box = document.createElement("div");
-      box.className = "box";
-      box.style.setProperty("--c", col.c);
-      box.style.setProperty("--r", col.r);
-
-      const bow = document.createElement("div");
-      bow.className = "bow";
-      bow.style.setProperty("--r", col.r);
-
-      g.appendChild(box);
-      g.appendChild(bow);
+      g.style.height = size + "px";
+      g.style.left = `calc(${x}% - ${size / 2}px)`;
+      g.style.top = `calc(${y}% - ${size / 2}px)`;
+      g.style.zIndex = ver ? 1 : 8;
+      const r0 = (Math.random() * 16 - 8).toFixed(1);
+      g.style.setProperty("--r0", r0 + "deg");
+      g.style.setProperty("--r1", (r0 * -0.6 + (Math.random() * 6 - 3)).toFixed(1) + "deg");
+      g.style.setProperty("--dy", -(10 + Math.random() * 22) + "px");
+      g.style.setProperty("--d", (5 + Math.random() * 5).toFixed(1) + "s");
+      g.style.setProperty("--delay", (-Math.random() * 8).toFixed(1) + "s");
+      g.innerHTML = cadeauSVG(papier[i % papier.length]);
       scene.appendChild(g);
     }
+    const aantal = window.innerWidth < 600 ? 10 : 16;
+    for (let i = 0; i < aantal; i++) maakCadeau(i, aantal);
 
-    // Maak 18 cadeautjes
-    for (let i = 0; i < 18; i++) createGift();
+    // sneeuw + pepernoten
+    for (let i = 0; i < 45; i++) {
+      const v = document.createElement("div");
+      const noot = Math.random() < 0.25;
+      v.className = "vlok" + (noot ? " noot" : "");
+      const s = noot ? 7 + Math.random() * 5 : 2 + Math.random() * 4;
+      v.style.width = v.style.height = s + "px";
+      v.style.left = Math.random() * 100 + "%";
+      v.style.opacity = noot ? 0.9 : 0.3 + Math.random() * 0.6;
+      v.style.setProperty("--x", (Math.random() * 80 - 40) + "px");
+      v.style.animationDuration = (9 + Math.random() * 12) + "s";
+      v.style.animationDelay = (-Math.random() * 20) + "s";
+      scene.appendChild(v);
+    }
 
-    // TTS
-    const poem = document.getElementById("poem").textContent;
+    // ---------- Voorlezen ----------
+    // Vooraf opgenomen neurale stem (audio/rNN.mp3, één per regel) met
+    // korte pauzes; valt terug op de browserstem als audio ontbreekt.
+    const regels = document.getElementById("poem").textContent.trim().split("\n");
     const playBtn = document.getElementById("play");
     const stopBtn = document.getElementById("stop");
+    const balk = document.getElementById("balk");
+    const speler = new Audio();
+    let bezig = false, idx = 0, wachter = null;
 
-    function getBestVoice() {
-      const voices = speechSynthesis.getVoices();
-      return voices.find(v => v.lang === "nl-BE" || /flemish|vlaams|belg/i.test(v.name))
-          || voices.find(v => v.lang.startsWith("nl"))
-          || voices.find(v => /female|vrouw/i.test(v.name))
-          || voices[0];
+    const pad = i => `audio/r${String(i + 1).padStart(2, "0")}.mp3`;
+    // eerste regels alvast laden
+    for (let i = 0; i < 3; i++) { const a = new Audio(); a.preload = "auto"; a.src = pad(i); }
+
+    function volgende() {
+      if (!bezig) return;
+      if (idx >= regels.length) return klaar();
+      balk.style.width = (idx / regels.length * 100) + "%";
+      speler.src = pad(idx);
+      speler.play().catch(() => browserStem());
+      const vooruit = new Audio(); vooruit.preload = "auto"; if (idx + 1 < regels.length) vooruit.src = pad(idx + 1);
+    }
+    speler.onended = () => {
+      // langere adem na elk rijmpaar
+      const pauze = (idx % 2 === 1) ? 650 : 250;
+      idx++;
+      wachter = setTimeout(volgende, pauze);
+    };
+    speler.onerror = () => { if (bezig) browserStem(); };
+
+    function browserStem() {
+      // fallback: beste beschikbare Nederlandse browserstem
+      speler.pause();
+      const stemmen = speechSynthesis.getVoices().filter(v => v.lang.startsWith("nl"));
+      const stem = stemmen.find(v => /natural|online|neural/i.test(v.name) && /maarten|arnaud|male|man/i.test(v.name))
+                || stemmen.find(v => /natural|online|neural|google/i.test(v.name))
+                || stemmen[0];
+      const spreek = () => {
+        if (!bezig || idx >= regels.length) return klaar();
+        balk.style.width = (idx / regels.length * 100) + "%";
+        const u = new SpeechSynthesisUtterance(regels[idx]);
+        if (stem) u.voice = stem;
+        u.lang = stem ? stem.lang : "nl-NL";
+        u.rate = 0.9; u.pitch = 0.85;
+        u.onend = () => { idx++; wachter = setTimeout(spreek, idx % 2 === 0 ? 600 : 200); };
+        speechSynthesis.speak(u);
+      };
+      spreek();
     }
 
-    function speak() {
-      if (speechSynthesis.speaking) speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(poem);
-      const voice = getBestVoice();
-      if (voice) { u.voice = voice; u.lang = voice.lang; }
-      else u.lang = "nl-BE";
-      u.rate = 0.8;
-      u.pitch = 1.05;
-      u.onend = () => { playBtn.disabled = false; stopBtn.disabled = true; };
-      speechSynthesis.speak(u);
-      playBtn.disabled = true;
-      stopBtn.disabled = false;
+    function start() {
+      bezig = true; idx = 0;
+      playBtn.disabled = true; stopBtn.disabled = false;
+      volgende();
     }
-
-    function stop() {
-      speechSynthesis.cancel();
-      playBtn.disabled = false;
-      stopBtn.disabled = true;
+    function klaar() {
+      bezig = false; clearTimeout(wachter);
+      speler.pause(); speechSynthesis.cancel();
+      playBtn.disabled = false; stopBtn.disabled = true;
+      balk.style.width = idx >= regels.length ? "100%" : "0";
     }
-
-    playBtn.onclick = speak;
-    stopBtn.onclick = stop;
-    if (speechSynthesis.onvoiceschanged !== undefined) speechSynthesis.onvoiceschanged = () => {};
+    playBtn.onclick = start;
+    stopBtn.onclick = () => { idx = 0; klaar(); };
   </script>
 </body>
 </html>
